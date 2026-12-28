@@ -2,6 +2,7 @@ import { computed, readonly, ref, watch } from "vue";
 import {
   secretThemes,
   storageKeys,
+  themeFaviconUrl,
   themeLogoUrl,
   themeModes,
   themes,
@@ -74,7 +75,7 @@ function syncThemeColor() {
 function applyTheme(value: Theme) {
   document.documentElement.dataset.theme = value;
   syncThemeColor();
-  document.querySelector('link[rel="icon"]')?.setAttribute("href", themeLogoUrl(value));
+  document.querySelector('link[rel="icon"]')?.setAttribute("href", themeFaviconUrl(value));
   writeStorage(LAST_THEME_KEY, value);
 }
 

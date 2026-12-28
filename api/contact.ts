@@ -27,7 +27,7 @@ export async function POST(request: Request): Promise<Response> {
       "",
       escapeHtml(message)
     ].join("\n")
-  ).catch(() => false);
+  ).catch(() => null);
 
   return delivered ? json({ ok: true }) : fail("unavailable");
 }

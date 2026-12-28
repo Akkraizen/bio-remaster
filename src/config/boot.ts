@@ -21,8 +21,13 @@ export const storageKeys = {
 
 export const logoPath = { prefix: "/logos/logo-", suffix: ".svg" } as const;
 
+export const faviconPath = { prefix: "/logos/favicon-", suffix: ".svg" } as const;
+
 export const themeLogoUrl = (theme: Theme) =>
   `${logoPath.prefix}${theme}${logoPath.suffix}`;
+
+export const themeFaviconUrl = (theme: Theme) =>
+  `${faviconPath.prefix}${theme}${faviconPath.suffix}`;
 
 export const secretThemes = ["overclock", "midnight", "root"] as const;
 
@@ -30,4 +35,4 @@ export type SecretTheme = (typeof secretThemes)[number];
 
 export const themeModes = ["random", "chameleon"] as const;
 
-export const bootConfig = { themes, secretThemes, storageKeys, logoPath };
+export const bootConfig = { themes, secretThemes, storageKeys, faviconPath };

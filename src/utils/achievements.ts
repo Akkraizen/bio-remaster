@@ -4,29 +4,9 @@ import { showToast } from "@/utils/easterEggs.ts";
 import { playConfirm } from "@/utils/synthSounds.ts";
 import type { SecretTheme } from "@/config/boot.ts";
 import { track } from "@/utils/analytics.ts";
+import { achievementIds, type AchievementId } from "@/config/achievementIds.ts";
 
-export const achievementIds = [
-  "konami",
-  "sudo",
-  "rmrf",
-  "hisoka",
-  "matrix",
-  "teapot",
-  "cat",
-  "vim",
-  "overclock",
-  "screensaver",
-  "explorer",
-  "archivist",
-  "lost",
-  "chameleon",
-  "polyglot",
-  "nightowl",
-  "snake",
-  "signal"
-] as const;
-
-export type AchievementId = (typeof achievementIds)[number];
+export { achievementIds, type AchievementId };
 
 export const ranks = [
   { id: "script-kiddie", label: "SCRIPT_KIDDIE", from: 0 },
@@ -101,12 +81,23 @@ export const isSecretThemeUnlocked = (theme: SecretTheme) => {
 
 export const missingAchievements = () => achievementIds.filter((id) => !unlocked.has(id));
 
-export function unlockAchievement(id: AchievementId) {
-  if (unlocked.has(id)) return;
-  unlocked.add(id);
+function save() {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify([...unlocked]));
   } catch {}
+}
+
+export function importAchievements(ids: AchievementId[]): number {
+  const before = unlocked.size;
+  ids.forEach((id) => unlocked.add(id));
+  save();
+  return unlocked.size - before;
+}
+
+export function unlockAchievement(id: AchievementId) {
+  if (unlocked.has(id)) return;
+  unlocked.add(id);
+  save();
   track("achievement", { id, total: unlocked.size });
   showToast(t("achievements.unlocked", { name: t(`achievements.items.${id}`) }));
   setTimeout(playConfirm, 120);

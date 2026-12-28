@@ -1,17 +1,32 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, shallowRef } from "vue";
-import { createSnake, step, tickDelay, turn, type Direction } from "@/utils/snake.ts";
+import {
+  MAX_TICKS,
+  SNAKE_HEIGHT as HEIGHT,
+  SNAKE_WIDTH as WIDTH,
+  createRandom,
+  createSnake,
+  step,
+  tickDelay,
+  turn,
+  type Direction,
+  type Move
+} from "@/utils/snake.ts";
+import { rememberRun, startSnakeSession, type SnakeSession } from "@/utils/snakeBoard.ts";
 import { playAlarm, playConfirm, playTypeTick } from "@/utils/synthSounds.ts";
 import { isTouch } from "@/hook/useOverlays.ts";
 
-const WIDTH = 28;
-const HEIGHT = 12;
 const SWIPE_MIN = 24;
 
 const emit = defineEmits<{ finish: [score: number] }>();
 
 const state = shallowRef(createSnake(WIDTH, HEIGHT));
 let timer: ReturnType<typeof setTimeout> | undefined;
+let random: () => number = Math.random;
+let session: SnakeSession | null = null;
+let ready = false;
+let ticks = 0;
+const moves: Move[] = [];
 let finished = false;
 let swipeStart: { x: number; y: number } | null = null;
 
@@ -44,12 +59,15 @@ function finish() {
   if (finished) return;
   finished = true;
   clearTimeout(timer);
-  emit("finish", state.value.score);
+  const { score } = state.value;
+  rememberRun(session && score > 0 && ticks <= MAX_TICKS ? { token: session.token, moves, ticks, score } : null);
+  emit("finish", score);
 }
 
 function tick() {
   const previous = state.value.score;
-  state.value = step(state.value);
+  state.value = step(state.value, random);
+  ticks++;
   if (state.value.score > previous) playConfirm();
   if (state.value.over) {
     playAlarm(true);
@@ -60,8 +78,10 @@ function tick() {
 }
 
 function steer(direction: Direction) {
+  if (!ready) return;
   const next = { ...state.value, queue: [...state.value.queue] };
   turn(next, direction);
+  if (next.queue.length > state.value.queue.length) moves.push({ tick: ticks, direction });
   state.value = next;
   playTypeTick();
 }
@@ -99,12 +119,18 @@ function onKey(event: KeyboardEvent) {
   steer(direction);
 }
 
-onMounted(() => {
+onMounted(async () => {
   window.addEventListener("keydown", onKey, true);
+  session = await startSnakeSession();
+  if (finished) return;
+  if (session) random = createRandom(session.seed);
+  state.value = createSnake(WIDTH, HEIGHT, random);
+  ready = true;
   timer = setTimeout(tick, 400);
 });
 
 onBeforeUnmount(() => {
+  finished = true;
   window.removeEventListener("keydown", onKey, true);
   clearTimeout(timer);
 });

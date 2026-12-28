@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/logo.svg" />
+    <link rel="icon" type="image/svg+xml" href="/logos/favicon-acid.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Akkraizen | Bio</title>
     <meta name="description" content="Akkraizen's personal biography." />
@@ -69,7 +69,7 @@
     <!--
       Boot script: applies theme, tab icon and motion mode before first paint,
       so the default theme never flashes. The config (theme list, storage keys,
-      logo path) is injected from src/config/boot.ts by vite.config.ts.
+      favicon path) is injected from src/config/boot.ts by vite.config.ts.
     -->
     <script>
       (function (config) {
@@ -97,7 +97,7 @@
         root.dataset.theme = secret || theme;
 
         var icon = document.querySelector('link[rel="icon"]');
-        if (icon) icon.setAttribute("href", config.logoPath.prefix + theme + config.logoPath.suffix);
+        if (icon) icon.setAttribute("href", config.faviconPath.prefix + theme + config.faviconPath.suffix);
 
         // Motion mode: saved, or the OS setting (mirrors src/hook/usePreferences.ts)
         var motion = null;

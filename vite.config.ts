@@ -330,12 +330,12 @@ export default defineConfig({
         background_color: "#050505",
         icons: [
           { src: "/pwa-icon.svg", sizes: "any", type: "image/svg+xml", purpose: "any" },
-          { src: "/pwa-icon.svg", sizes: "any", type: "image/svg+xml", purpose: "maskable" }
+          { src: "/pwa-icon-maskable.svg", sizes: "any", type: "image/svg+xml", purpose: "maskable" }
         ]
       },
       workbox: {
         globPatterns: ["**/*.{js,css,html,svg,png,jpg,webp,wav,webmanifest}"],
-        globIgnores: ["og/**"],
+        globIgnores: ["og/**", "logo.svg"],
         cleanupOutdatedCaches: true,
         navigateFallback: "/index.html",
         navigateFallbackDenylist: [/\.[a-z0-9]+$/i, /^\/api\//],

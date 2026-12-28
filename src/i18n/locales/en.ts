@@ -28,6 +28,7 @@ export default {
     secrets: "Secrets",
     secretsFound: "Found {found} / {total}",
     secretLocked: "???",
+    rarity: "Share of visitors who found this secret",
     secretBadge: "SECRET",
     cursorStyle: "Cursor style",
     cursorStyles: {
@@ -271,7 +272,7 @@ export default {
       sound: "sound [on{'|'}off]",
       date: "current time",
       hint: "intercept a clue (needs clearance)",
-      snake: "mini-game, arrows to steer",
+      snake: "mini-game; snake top, snake submit NAME",
       clear: "clear screen",
       cv: "open printable CV",
       exit: "close terminal"
@@ -285,6 +286,20 @@ export default {
     console: "Curious one, aren't you? Press ` to open the terminal.",
     overclockOn: "SECRET THEME: OVERCLOCK",
     overclockOff: "OVERCLOCK DISENGAGED"
+  },
+  transfer: {
+    title: "Transfer",
+    intro: "The code moves achievements and the snake record to another device. Nothing already unlocked is lost.",
+    show: "Show code",
+    hide: "Hide code",
+    qr: "QR code with the transfer link",
+    copy: "Copy",
+    copied: "Copied",
+    input: "Code from another device",
+    apply: "Apply",
+    invalid: "[ERR] The code does not match. Check the characters.",
+    restored: "[OK] Achievements added: {count}",
+    nothingNew: "[OK] Every achievement in the code is already unlocked."
   },
   uplink: {
     title: "~/Core/Uplink.lnk",

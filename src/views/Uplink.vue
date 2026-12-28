@@ -231,6 +231,13 @@ onMounted(async () => {
               <time class="log-meta" :datetime="entry.createdAt">{{ relative(entry.createdAt) }}</time>
             </header>
             <p class="log-message">{{ entry.message }}</p>
+            <div v-if="entry.reply" class="log-reply">
+              <header class="log-head">
+                <span class="log-name">&gt; Akkraizen</span>
+                <time class="log-meta" :datetime="entry.reply.createdAt">{{ relative(entry.reply.createdAt) }}</time>
+              </header>
+              <p class="log-message">{{ entry.reply.message }}</p>
+            </div>
           </li>
           <li v-if="logState === 'loading'" class="log-empty">{{ t("uplink.loading") }}</li>
           <li v-else-if="logState === 'offline'" class="log-empty">{{ t("uplink.offline") }}</li>
@@ -417,6 +424,13 @@ onMounted(async () => {
   line-height: 1.55;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+}
+
+.log-reply {
+  margin-top: 0.6rem;
+  padding: 0.5rem 0.75rem;
+  border-left: 2px solid vars.$warning-color;
+  background: vars.alpha(vars.$accent-color, 0.05);
 }
 
 .log-empty {

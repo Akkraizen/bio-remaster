@@ -67,28 +67,33 @@ describe("uplink api", () => {
   });
 
   it("keeps guestbook entries pending until approved", async () => {
-    const { guestbook, moderate, http } = await load();
+    const { guestbook, moderate } = await load();
     const created = await guestbook.POST(post("/api/guestbook", { name: "Trinity", message: "was here", elapsed: 9000 }));
     expect(await created.json()).toEqual({ ok: true, pending: true });
     expect(await entriesOf(guestbook.GET())).toEqual([]);
 
-    const link = vi.mocked(console.info).mock.calls.map(([line]) => String(line)).find((line) => line.includes("action=approve"))!;
-    const url = link.slice(link.indexOf("http"));
-    const forged = await moderate.GET(new Request(url.replace(/sig=\w+/, "sig=deadbeef")));
-    expect(forged.status).toBe(403);
+    const link = vi.mocked(console.info).mock.calls.map(([line]) => String(line)).find((line) => line.includes("sig="))!;
+    const url = new URL(link.slice(link.indexOf("http")));
+    const press = (action: string, params = url.searchParams) =>
+      moderate.POST(new Request(`${ORIGIN}/api/moderate`, { method: "POST", body: new URLSearchParams([...params, ["action", action]]) }));
 
-    const approved = await moderate.GET(new Request(url));
-    expect(approved.status).toBe(200);
+    const forged = new URLSearchParams(url.searchParams);
+    forged.set("sig", "deadbeef");
+    expect((await press("approve", forged)).status).toBe(403);
+
+    const opened = await moderate.GET(new Request(`${url}&action=approve`));
+    expect(await opened.text()).toContain("AWAITING MODERATION");
+    expect(await entriesOf(guestbook.GET())).toEqual([]);
+
+    expect((await press("approve")).status).toBe(200);
+    expect((await press("approve")).status).toBe(200);
     const entries = await entriesOf(guestbook.GET());
     expect(entries).toHaveLength(1);
     expect(entries[0]).toMatchObject({ name: "Trinity", message: "was here" });
 
-    expect((await moderate.GET(new Request(url))).status).toBe(404);
-
-    const id = new URL(url).searchParams.get("id")!;
-    const remove = `${ORIGIN}/api/moderate?id=${id}&action=remove&sig=${http.sign(`remove:${id}`)}`;
-    expect((await moderate.GET(new Request(remove))).status).toBe(200);
+    expect((await press("remove")).status).toBe(200);
     expect(await entriesOf(guestbook.GET())).toEqual([]);
+    expect((await press("remove")).status).toBe(404);
   });
 
   it("cleans control characters and enforces limits", async () => {

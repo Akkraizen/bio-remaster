@@ -6,6 +6,8 @@ import TerminalSnake from "@components/TerminalSnake.vue";
 import { complete, execute, promptPath, syncCwd, type TerminalLine } from "@/commands/terminal.ts";
 import { unlockAchievement } from "@/utils/achievements.ts";
 import { isTouch, terminalOpen } from "@/hook/useOverlays.ts";
+import { readSnakeBest, saveSnakeBest } from "@/utils/snakeBest.ts";
+import { publishableRun } from "@/utils/snakeBoard.ts";
 import { useVersion } from "@/hook/useVersion";
 import { useI18n } from "@/i18n";
 import { playTypeTick } from "@/utils/synthSounds.ts";
@@ -14,7 +16,6 @@ const { t } = useI18n();
 const version = useVersion();
 const route = useRoute();
 
-const SNAKE_KEY = "snake-best";
 const SNAKE_GOAL = 15;
 
 const lines = ref<TerminalLine[]>([]);
@@ -36,27 +37,17 @@ const context = {
   }
 };
 
-function readBest() {
-  try {
-    return Number(localStorage.getItem(SNAKE_KEY)) || 0;
-  } catch {
-    return 0;
-  }
-}
-
 async function finishGame(score: number) {
   playing.value = false;
-  const best = readBest();
-  if (score > best)
-    try {
-      localStorage.setItem(SNAKE_KEY, String(score));
-    } catch {}
+  const best = readSnakeBest();
+  saveSnakeBest(score);
   lines.value.push(
     { text: `GAME OVER. score ${score}`, kind: "accent" },
     { text: score > best ? `new record! previous best ${best}` : `best ${best}`, kind: "muted" }
   );
   if (score >= SNAKE_GOAL) unlockAchievement("snake");
   else lines.value.push({ text: `// rumour says something happens at ${SNAKE_GOAL}`, kind: "muted" });
+  if (publishableRun()) lines.value.push({ text: "publish it: snake submit <name>", kind: "output" });
   scrollToBottom();
   setTimeout(() => inputElement.value?.focus(), 60);
 }

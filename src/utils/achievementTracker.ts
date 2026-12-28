@@ -8,7 +8,8 @@ import { triggerGlitch } from "@/utils/glitchFx.ts";
 import { playStatic } from "@/utils/synthSounds.ts";
 import { pages } from "@/commands";
 import { getProjectsForLocale } from "@/model/project.ts";
-import { allUnlocked, hasAchievement, unlockAchievement } from "@/utils/achievements.ts";
+import { achievementCount, achievements, allUnlocked, hasAchievement, unlockAchievement } from "@/utils/achievements.ts";
+import { reportAchievements } from "@/utils/achievementStats.ts";
 import { runOverdrive } from "@/utils/easterEggs.ts";
 
 const PROGRESS_KEY = "achievement-progress";
@@ -16,6 +17,8 @@ const THEME_CHANGES_GOAL = 5;
 const SWIPE_DISTANCE = 40;
 const TAP_DISTANCE = 12;
 const FINALE_DELAY_MS = 4500;
+const FIRST_REPORT_MS = 5000;
+const REPORT_DELAY_MS = 2000;
 const CHAMELEON_INTERVAL_MS = 60_000;
 const SWIPE_KONAMI = ["up", "up", "down", "down", "left", "right", "left", "right", "tap", "tap"];
 
@@ -134,7 +137,21 @@ function trackFinale() {
   });
 }
 
+function trackRarity() {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const schedule = (delay: number) => {
+    clearTimeout(timer);
+    timer = setTimeout(
+      () => reportAchievements(achievements.value.filter((item) => item.unlocked).map((item) => item.id)),
+      delay
+    );
+  };
+  schedule(FIRST_REPORT_MS);
+  watch(achievementCount, () => schedule(REPORT_DELAY_MS));
+}
+
 export function installAchievementTracker() {
+  trackRarity();
   trackFinale();
   runChameleonClock();
   trackRoutes();

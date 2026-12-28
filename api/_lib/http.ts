@@ -19,10 +19,10 @@ export const json = (body: unknown, status = 200, headers: Record<string, string
 
 export const fail = (error: ErrorCode, field?: string) => json({ ok: false, error, ...(field ? { field } : {}) }, statuses[error]);
 
-export async function readJson(request: Request): Promise<Record<string, unknown> | null> {
+export async function readJson(request: Request, limit = 10_000): Promise<Record<string, unknown> | null> {
   if (!request.headers.get("content-type")?.includes("application/json")) return null;
   const text = await request.text();
-  if (text.length > 10_000) return null;
+  if (text.length > limit) return null;
   try {
     const value = JSON.parse(text);
     return value && typeof value === "object" && !Array.isArray(value) ? value : null;

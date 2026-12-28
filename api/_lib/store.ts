@@ -6,6 +6,17 @@ export interface Store {
   push(key: string, value: string, keep: number): Promise<void>;
   range(key: string, count: number): Promise<string[]>;
   remove(key: string, value: string): Promise<void>;
+  replace(key: string, value: string, next: string): Promise<void>;
+  addUnique(keys: string[], member: string): Promise<void>;
+  countUnique(keys: string[]): Promise<number[]>;
+  submitScore(key: string, name: string, score: number, keep: number): Promise<void>;
+  top(key: string, count: number): Promise<ScoreRow[]>;
+  dropScore(key: string, name: string): Promise<void>;
+}
+
+export interface ScoreRow {
+  name: string;
+  score: number;
 }
 
 type Command = (string | number)[];
@@ -54,6 +65,34 @@ function redisStore(url: string, token: string): Store {
     range: (key, count) => run<string[]>(["LRANGE", key, 0, count - 1]),
     async remove(key, value) {
       await run(["LREM", key, 0, value]);
+    },
+    async replace(key, value, next) {
+      await pipeline([
+        ["LINSERT", key, "BEFORE", value, next],
+        ["LREM", key, 0, value]
+      ]);
+    },
+    async addUnique(keys, member) {
+      await pipeline(keys.map((key) => ["PFADD", key, member]));
+    },
+    async countUnique(keys) {
+      return (await pipeline(keys.map((key) => ["PFCOUNT", key]))).map(({ result }) => Number(result));
+    },
+    async submitScore(key, name, score, keep) {
+      await pipeline([
+        ["ZADD", key, "GT", score, name],
+        ["ZREMRANGEBYRANK", key, 0, -keep - 1]
+      ]);
+    },
+    async top(key, count) {
+      const flat = await run<(string | number)[]>(["ZREVRANGE", key, 0, count - 1, "WITHSCORES"]);
+      return Array.from({ length: flat.length / 2 }, (_, index) => ({
+        name: String(flat[index * 2]),
+        score: Number(flat[index * 2 + 1])
+      }));
+    },
+    async dropScore(key, name) {
+      await run(["ZREM", key, name]);
     }
   };
 }
@@ -61,17 +100,29 @@ function redisStore(url: string, token: string): Store {
 interface MemoryState {
   values: Map<string, { value: string; expires: number }>;
   lists: Map<string, string[]>;
+  sets: Map<string, Set<string>>;
+  scores: Map<string, Map<string, number>>;
 }
 
 function memoryStore(): Store {
   const global = globalThis as { __uplinkMemory?: MemoryState };
-  const state = (global.__uplinkMemory ??= { values: new Map(), lists: new Map() });
+  const state = (global.__uplinkMemory ??= {
+    values: new Map(),
+    lists: new Map(),
+    sets: new Map(),
+    scores: new Map()
+  });
   const read = (key: string) => {
     const entry = state.values.get(key);
     if (entry && entry.expires < Date.now()) state.values.delete(key);
     return state.values.get(key)?.value ?? null;
   };
   const list = (key: string): string[] => state.lists.get(key) ?? [];
+  const board = (key: string, count: number): ScoreRow[] =>
+    [...(state.scores.get(key) ?? [])]
+      .map(([name, score]) => ({ name, score }))
+      .sort((a, b) => b.score - a.score || (a.name < b.name ? 1 : -1))
+      .slice(0, count);
 
   return {
     get: async (key) => read(key),
@@ -96,6 +147,26 @@ function memoryStore(): Store {
         key,
         list(key).filter((item) => item !== value)
       );
+    },
+    async replace(key, value, next) {
+      state.lists.set(
+        key,
+        list(key).map((item) => (item === value ? next : item))
+      );
+    },
+    async addUnique(keys, member) {
+      for (const key of keys) state.sets.set(key, (state.sets.get(key) ?? new Set<string>()).add(member));
+    },
+    countUnique: async (keys) => keys.map((key) => state.sets.get(key)?.size ?? 0),
+    async submitScore(key, name, score, keep) {
+      const scores = state.scores.get(key) ?? new Map<string, number>();
+      scores.set(name, Math.max(score, scores.get(name) ?? 0));
+      state.scores.set(key, scores);
+      state.scores.set(key, new Map(board(key, keep).map((row) => [row.name, row.score])));
+    },
+    top: async (key, count) => board(key, count),
+    async dropScore(key, name) {
+      state.scores.get(key)?.delete(name);
     }
   };
 }

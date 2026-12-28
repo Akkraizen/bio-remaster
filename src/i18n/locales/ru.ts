@@ -28,6 +28,7 @@ export default {
     secrets: "Secrets",
     secretsFound: "Найдено {found} / {total}",
     secretLocked: "???",
+    rarity: "Доля посетителей, нашедших этот секрет",
     secretBadge: "СЕКРЕТ",
     cursorStyle: "Cursor style",
     cursorStyles: {
@@ -271,7 +272,7 @@ export default {
       sound: "sound [on{'|'}off]",
       date: "текущее время",
       hint: "перехватить подсказку (нужен допуск)",
-      snake: "мини-игра, управление стрелками",
+      snake: "мини-игра; snake top, snake submit ИМЯ",
       clear: "очистить экран",
       cv: "открыть резюме для печати",
       exit: "закрыть терминал"
@@ -285,6 +286,20 @@ export default {
     console: "Любопытный, да? Нажми `, чтобы открыть терминал.",
     overclockOn: "СЕКРЕТНАЯ ТЕМА: РАЗГОН",
     overclockOff: "РАЗГОН ОТКЛЮЧЁН"
+  },
+  transfer: {
+    title: "Перенос",
+    intro: "Код переносит ачивки и рекорд змейки на другое устройство. Уже открытое не пропадёт.",
+    show: "Показать код",
+    hide: "Скрыть код",
+    qr: "QR-код со ссылкой для переноса",
+    copy: "Скопировать",
+    copied: "Скопировано",
+    input: "Код с другого устройства",
+    apply: "Применить",
+    invalid: "[ERR] Код не подходит. Проверьте символы.",
+    restored: "[OK] Добавлено ачивок: {count}",
+    nothingNew: "[OK] Все ачивки из кода уже открыты."
   },
   uplink: {
     title: "~/Core/Uplink.lnk",

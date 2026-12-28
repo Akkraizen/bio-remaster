@@ -141,6 +141,7 @@ const redirect = (url: string) => {
           >
             <CyberImage
               :src="project.image || logoUrl"
+              :contain="!project.image"
               :alt="project.name"
               class="project-image"
             />
@@ -149,6 +150,7 @@ const redirect = (url: string) => {
           <CyberImage
             v-else
             :src="logoUrl"
+            contain
             :alt="project.name"
             class="project-image"
           />

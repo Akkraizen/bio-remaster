@@ -85,3 +85,57 @@ export function render(state: SnakeState): string[] {
   }
   return rows;
 }
+
+export const SNAKE_WIDTH = 28;
+export const SNAKE_HEIGHT = 12;
+export const MAX_TICKS = 40_000;
+
+export interface Move {
+  tick: number;
+  direction: Direction;
+}
+
+export function createRandom(seed: number): () => number {
+  let state = seed >>> 0;
+  return () => {
+    state = (state + 0x6d2b79f5) >>> 0;
+    let value = Math.imul(state ^ (state >>> 15), state | 1);
+    value ^= value + Math.imul(value ^ (value >>> 7), value | 61);
+    return ((value ^ (value >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+const letters: Record<string, Direction> = { u: "up", d: "down", l: "left", r: "right" };
+
+export function encodeMoves(moves: Move[]): string {
+  let previous = 0;
+  return moves
+    .map(({ tick, direction }) => {
+      const delta = tick - previous;
+      previous = tick;
+      return `${delta}${direction[0]}`;
+    })
+    .join("");
+}
+
+export function decodeMoves(text: string): Move[] | null {
+  if (!/^(?:\d{1,5}[udlr])*$/.test(text)) return null;
+  let tick = 0;
+  return [...text.matchAll(/(\d+)([udlr])/g)].map(([, delta, letter]) => {
+    tick += Number(delta);
+    return { tick, direction: letters[letter] };
+  });
+}
+
+export function replay(seed: number, moves: Move[], ticks: number) {
+  const random = createRandom(seed);
+  let state = createSnake(SNAKE_WIDTH, SNAKE_HEIGHT, random);
+  let duration = 0;
+  let next = 0;
+  for (let tick = 0; tick < Math.min(ticks, MAX_TICKS) && !state.over; tick++) {
+    while (next < moves.length && moves[next].tick <= tick) turn(state, moves[next++].direction);
+    duration += tickDelay(state.score);
+    state = step(state, random);
+  }
+  return { score: state.score, over: state.over, duration };
+}

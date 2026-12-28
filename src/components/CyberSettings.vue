@@ -5,6 +5,9 @@ import CyberBadge from "@components/CyberBadge.vue";
 import CyberOutline from "@components/CyberOutline.vue";
 import CyberHero from "@components/CyberHero.vue";
 import CyberButton from "@components/CyberButton.vue";
+import ProgressTransfer from "@components/ProgressTransfer.vue";
+import { pendingRestore } from "@/hook/useProgressTransfer.ts";
+import { loadAchievementStats, rarityOf } from "@/utils/achievementStats.ts";
 import { translations, useI18n, type Locale } from "@/i18n";
 import { activeThemeName, secretThemes, useTheme, type ThemePreference } from "@/hook/useTheme.ts";
 import {
@@ -233,7 +236,8 @@ const endPreview = () => {
 };
 
 watch(isOpen, (open) => {
-  if (!open) endPreview();
+  if (open) void loadAchievementStats();
+  else endPreview();
 });
 
 const onClickOutside = (event: MouseEvent) => {
@@ -251,6 +255,7 @@ onMounted(() => {
   document.addEventListener("click", onClickOutside);
   document.addEventListener("keydown", onKeydown);
   window.addEventListener("resize", updatePosition);
+  if (pendingRestore.value) setTimeout(toggle, 400);
 });
 
 onBeforeUnmount(() => {
@@ -592,6 +597,7 @@ watch(() => route.path, close);
                     :class="{ unlocked: item.unlocked }"
                   >
                     {{ item.unlocked ? t(`achievements.items.${item.id}`) : t("settings.secretLocked") }}
+                    <span v-if="rarityOf(item.id)" class="rarity" :title="t('settings.rarity')">{{ rarityOf(item.id) }}</span>
                   </li>
                 </ul>
                 <template v-if="hasAchievement('vim')">
@@ -619,6 +625,8 @@ watch(() => route.path, close);
                     {{ t("settings.finale") }}
                   </button>
                 </div>
+                <h5 class="subsection-title">{{ t("transfer.title") }}</h5>
+                <ProgressTransfer />
               </section>
             </div>
             <div v-if="fullscreen" class="menu-footer">
@@ -997,6 +1005,12 @@ watch(() => route.path, close);
       background: vars.$accent-color;
     }
   }
+}
+
+.rarity {
+  margin-left: 0.3rem;
+  color: vars.$text-color;
+  opacity: 0.6;
 }
 
 .secrets-list {

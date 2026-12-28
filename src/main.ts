@@ -11,11 +11,17 @@ import { installAchievementTracker } from "@/utils/achievementTracker.ts";
 import { installVimKeys } from "@/utils/vimKeys.ts";
 import { installPwaUpdates } from "@/hook/usePwaUpdate.ts";
 import { installAnalytics } from "@/utils/analytics.ts";
+import { installErrorReporter } from "@/utils/errorReporter.ts";
+import { consumeRestoreLink } from "@/hook/useProgressTransfer.ts";
 
 const app = createApp(App);
+installErrorReporter(app, router);
 app.use(i18n);
 app.use(router);
-router.isReady().then(() => app.mount("#app"));
+router.isReady().then(() => {
+  consumeRestoreLink(router);
+  app.mount("#app");
+});
 
 installUiSounds();
 installOverlayHotkeys();

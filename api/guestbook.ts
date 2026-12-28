@@ -1,8 +1,17 @@
 import { randomUUID } from "node:crypto";
 import { canSign, cleanText, fail, json, limited, looksLikeBot, originOf, readJson, sign } from "./_lib/http.js";
 import { getStore } from "./_lib/store.js";
-import { escapeHtml, sendTelegram } from "./_lib/telegram.js";
-import { APPROVED_KEY, PAGE, PENDING_TTL, parseEntry, pendingKey, type GuestbookEntry } from "./_lib/guestbook.js";
+import { escapeHtml, sendTelegram, webhookConnected } from "./_lib/telegram.js";
+import {
+  APPROVED_KEY,
+  MESSAGE_TTL,
+  PAGE,
+  PENDING_TTL,
+  messageKey,
+  parseEntry,
+  pendingKey,
+  type GuestbookEntry
+} from "./_lib/guestbook.js";
 
 export async function GET(): Promise<Response> {
   const store = getStore();
@@ -29,15 +38,29 @@ export async function POST(request: Request): Promise<Response> {
   const entry: GuestbookEntry = { id: randomUUID().slice(0, 12), name, message, createdAt: new Date().toISOString() };
   await store.set(pendingKey(entry.id), JSON.stringify(entry), PENDING_TTL);
 
-  const link = (action: string) =>
-    `${originOf(request)}/api/moderate?id=${entry.id}&action=${action}&sig=${sign(`${action}:${entry.id}`)}`;
-  await sendTelegram(
-    [`<b>📒 GUESTBOOK // awaiting moderation</b>`, `<b>${escapeHtml(name)}</b>`, "", escapeHtml(message)].join("\n"),
+  const link = `${originOf(request)}/api/moderate?kind=guestbook&id=${entry.id}&sig=${sign(`moderate:guestbook:${entry.id}`)}`;
+  const connected = await webhookConnected(store);
+  const sent = await sendTelegram(
     [
-      { text: "✅ Approve", url: link("approve") },
-      { text: "🗑 Reject", url: link("reject") }
+      "<b>📒 GUESTBOOK // awaiting moderation</b>",
+      `<b>${escapeHtml(name)}</b>`,
+      "",
+      escapeHtml(message),
+      ...(connected ? ["", "<i>Reply to this message to publish it with your answer.</i>"] : [])
+    ].join("\n"),
+    [
+      ...(connected
+        ? [
+            [
+              { text: "✅ Approve", callback_data: `a:${entry.id}` },
+              { text: "🗑 Reject", callback_data: `r:${entry.id}` }
+            ]
+          ]
+        : []),
+      [{ text: "🌐 Open moderation page", url: link }]
     ]
-  ).catch(() => false);
+  ).catch(() => null);
+  if (sent?.messageId) await store.set(messageKey(sent.messageId), entry.id, MESSAGE_TTL);
 
   return json({ ok: true, pending: true });
 }

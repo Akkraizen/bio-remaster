@@ -10,6 +10,7 @@ const props = withDefaults(
     cornerSize?: number;
     boardWidth?: number;
     borderWidth?: number;
+    contain?: boolean;
   }>(),
   { boardWidth: 10 }
 );
@@ -137,7 +138,7 @@ onBeforeUnmount(() => {
     </div>
     <div
       class="image-container"
-      :class="{ glitching }"
+      :class="{ glitching, contain }"
       :style="{ clipPath: getClipPath, left: boardWidth + 'px' }"
     >
       <div v-if="!loaded" class="image-static" aria-hidden="true" />
@@ -387,5 +388,11 @@ onBeforeUnmount(() => {
   position: absolute;
   width: calc(100% - 10px);
   height: 100%;
+
+  &.contain :is(.cyber-image, .glitch-slice) {
+    box-sizing: border-box;
+    padding: 5%;
+    object-fit: contain;
+  }
 }
 </style>

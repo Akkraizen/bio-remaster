@@ -3,6 +3,7 @@ export interface GuestbookEntry {
   name: string;
   message: string;
   createdAt: string;
+  reply?: { message: string; createdAt: string };
 }
 
 export type UplinkError = "invalid" | "rate_limited" | "unavailable" | "network";

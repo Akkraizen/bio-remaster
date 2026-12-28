@@ -5,7 +5,7 @@ test("sends a transmission and signs the guestbook", async ({ page }) => {
   await page.route("**/api/guestbook", (route) =>
     route.request().method() === "GET"
       ? route.fulfill({
-          json: { ok: true, entries: [{ id: "a1", name: "Neo", message: "follow the white rabbit", createdAt: new Date().toISOString() }] }
+          json: { ok: true, entries: [{ id: "a1", name: "Neo", message: "follow the white rabbit", createdAt: new Date().toISOString(), reply: { message: "knock knock", createdAt: new Date().toISOString() } }] }
         })
       : (posted.push(route.request().postDataJSON()), route.fulfill({ json: { ok: true, pending: true } }))
   );
@@ -17,6 +17,7 @@ test("sends a transmission and signs the guestbook", async ({ page }) => {
   await openPage(page, "/core/entrypoint");
   await goViaNav(page, "Core.Uplink", "/core/uplink");
   await expect(page.locator(".log-entry")).toContainText("follow the white rabbit");
+  await expect(page.locator(".log-reply")).toContainText("knock knock");
 
   const transmit = page.locator(".uplink-form").first();
   await transmit.locator("button").click();

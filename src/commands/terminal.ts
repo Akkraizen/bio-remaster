@@ -19,6 +19,7 @@ import {
   nextRank,
   unlockAchievement
 } from "@/utils/achievements.ts";
+import { fetchLeaderboard, publishableRun, submitRun, type ScoreRow, type SubmitError } from "@/utils/snakeBoard.ts";
 import { startFinale } from "@/hook/useFinale.ts";
 import { startScreensaver } from "@/hook/useScreensaver.ts";
 import {
@@ -108,7 +109,7 @@ const synopsis: Record<PublicCommand, string> = {
   date: "date",
   cv: "cv",
   hint: "hint",
-  snake: "snake   (arrows / WASD / hjkl, q to quit)",
+  snake: "snake [top|submit <name>]   (arrows / WASD / hjkl, q to quit)",
   clear: "clear",
   exit: "exit"
 };
@@ -247,6 +248,8 @@ function argumentCandidates(command: string, partial: string, locale: Locale): s
       return starts(hasAchievement("polyglot") ? ["en", "ru", "l33t"] : ["en", "ru"]);
     case "sound":
       return starts(["on", "off"]);
+    case "snake":
+      return starts(["top", "submit"]);
     case "man":
       return starts([...publicCommands]);
   }
@@ -322,6 +325,42 @@ async function stats(): Promise<TerminalLine[]> {
   } else lines.push(out("[codeforces] link lost", "error"));
 
   return lines;
+}
+
+const leaderboard = (rows: ScoreRow[], own?: string): TerminalLine[] =>
+  rows.length
+    ? rows.map((row, index) =>
+        out(
+          `${String(index + 1).padStart(2, " ")}. ${pad(row.name, 14)} ${String(row.score).padStart(3, "0")}`,
+          row.name === own ? "accent" : "output"
+        )
+      )
+    : [out("the leaderboard is empty. be the first: snake", "muted")];
+
+async function snakeTop(): Promise<TerminalLine[]> {
+  const rows = await fetchLeaderboard();
+  return rows ? leaderboard(rows) : [out("snake: leaderboard is offline", "error")];
+}
+
+const submitErrors: Record<SubmitError, string> = {
+  invalid: "this run was not accepted",
+  forbidden: "this run was not accepted",
+  rate_limited: "too many attempts, wait a few minutes",
+  unavailable: "leaderboard is offline"
+};
+
+async function snakeSubmit(rawName: string | undefined): Promise<TerminalLine[]> {
+  const name = rawName?.toUpperCase() ?? "";
+  if (!/^[A-Z0-9_-]{2,12}$/.test(name))
+    return [out("usage: snake submit <name>   (2-12 characters: A-Z, 0-9, _ and -)", "error")];
+  const run = publishableRun();
+  if (!run) return [out("snake: no run to publish. play first: snake", "error")];
+  const result = await submitRun(run, name);
+  if ("error" in result) return [out(`snake: ${submitErrors[result.error] ?? submitErrors.unavailable}`, "error")];
+  return [
+    out(result.place ? `published: #${result.place} with ${result.score}` : `score ${result.score} accepted, not a new top 10 result`, "accent"),
+    ...leaderboard(result.top, name)
+  ];
 }
 
 function theme(name: string | undefined): TerminalLine[] {
@@ -417,6 +456,9 @@ export function execute(input: string, context: TerminalContext): Output {
     case "open":
       return open(args.join(" ") || undefined, locale);
     case "snake":
+      if (args[0]?.toLowerCase() === "top") return snakeTop();
+      if (args[0]?.toLowerCase() === "submit") return snakeSubmit(args[1]);
+      if (args.length) return [out("usage: snake [top|submit <name>]", "error")];
       if (!context.startGame) return [out("snake: no display attached", "error")];
       context.startGame();
       return [];
