@@ -1,17 +1,16 @@
 import { createRouter, createWebHistory, type RouteRecordRaw } from "vue-router";
 import Entrypoint from "@views/Entrypoint.vue";
 import { playTransitionSound } from "@/utils/synthSounds.ts";
-import { metaTags, projectMeta, staticPages, type PageMeta } from "@/config/seo.ts";
+import { projectMeta, staticPages, type PageMeta } from "@/config/seo.ts";
 import { getProjectsForLocale } from "@/model/project.ts";
 import { currentLocale } from "@/i18n";
 import { enterScreen } from "@/hook/useOutlineDraw.ts";
 import { installViewTransitions } from "@/utils/viewTransitions.ts";
+import { applyMeta } from "@/utils/applyMeta.ts";
+import { hallAt } from "@/sanctum/paths.ts";
+import { open } from "@/sanctum/shell.ts";
 
 const routes: RouteRecordRaw[] = [
-  {
-    path: "/",
-    redirect: staticPages["Core.Entrypoint"].path
-  },
   {
     path: staticPages["Core.Entrypoint"].path,
     name: "Core.Entrypoint",
@@ -77,6 +76,12 @@ const router = createRouter({
   }
 });
 
+router.beforeEach((to) => {
+  if (hallAt(to.path) === "core") return;
+  open(to.path);
+  return false;
+});
+
 installViewTransitions(router);
 
 function resolveMeta(name: string, path: string, id: unknown): PageMeta {
@@ -87,12 +92,6 @@ function resolveMeta(name: string, path: string, id: unknown): PageMeta {
 
   const page = staticPages[name as keyof typeof staticPages] ?? staticPages["Core.NotFound"];
   return { ...page, path };
-}
-
-function applyMeta(meta: PageMeta) {
-  document.title = meta.title;
-  for (const [selector, attribute, value] of metaTags(meta))
-    document.querySelector(selector)?.setAttribute(attribute, value);
 }
 
 router.beforeEach((to) => {

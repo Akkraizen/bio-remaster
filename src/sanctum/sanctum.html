@@ -1,0 +1,51 @@
+<div class="sanctum" lang="ru">
+<main class="temple" id="temple">
+  <canvas id="view" aria-hidden="true"></canvas>
+  <header><h1>Sanctum</h1></header>
+  <nav id="halls" aria-label="Залы">
+    <a class="hall" href="/squat/5x5" data-id="gym"><b>Тренажёрный</b><small>/squat/5x5</small></a>
+    <a class="hall" href="/e4/e5/Nf3" data-id="chess"><b>Шахматный</b><small>/e4/e5/Nf3</small></a>
+    <a class="hall" href="/core/entrypoint" data-id="core"><b>Инженерный</b><small>/core</small></a>
+    <a class="hall" href="/after" data-id="artists"><b>Художники</b><small>/after/…</small></a>
+    <a class="hall" href="/side-a/01" data-id="music"><b>Музыкальный</b><small>/side-a/01</small></a>
+  </nav>
+  <button class="turn" id="prev" aria-label="Предыдущий зал"><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8"/></svg></button>
+  <button class="turn" id="next" aria-label="Следующий зал"><svg viewBox="0 0 24 24"><path d="M9 4l8 8-8 8"/></svg></button>
+  <button id="theme"></button>
+  <p id="hint"></p>
+  <p id="phrase" aria-hidden="true"></p>
+  <p id="state">Двери открываются…</p>
+  <footer>
+    <a href="/core/cv">Резюме</a>
+    <button id="sound" aria-pressed="false">Звук выключен</button>
+    <button id="again">Показать появление</button>
+  </footer>
+</main>
+
+<section class="room" id="music" hidden>
+  <canvas id="strings" aria-hidden="true"></canvas>
+  <a class="back" href="/">В Sanctum</a>
+  <div class="liner">
+    <h2>Сторона A</h2>
+    <p>Заглушка музыкального зала. Проведи по струнам<span class="keys"> или нажимай цифры от 1 до 9</span>.</p>
+    <button id="listen">Включить звук</button>
+  </div>
+</section>
+<section class="room" id="gym" hidden>
+  <a class="back" href="/">В Sanctum</a>
+  <h2>5×5</h2>
+  <p>Заглушка тренажёрного зала.</p>
+</section>
+<section class="room" id="artists" hidden>
+  <a class="back" href="/">В Sanctum</a>
+  <div class="frame"></div>
+  <h2>Место для первого художника</h2>
+  <p>Рама пуста, пока ты не решишь, кто здесь висит.</p>
+</section>
+<section class="room" id="chess" hidden>
+  <a class="back" href="/">В Sanctum</a>
+  <div class="board" id="board" aria-label="Доска после хода конём на f3"></div>
+  <h2>1. Nf3</h2>
+</section>
+<div class="veil" id="veil" aria-hidden="true"></div>
+</div>

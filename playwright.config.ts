@@ -18,12 +18,19 @@ export default defineConfig({
     {
       name: "desktop",
       use: { ...devices["Desktop Chrome"], viewport: { width: 1366, height: 900 }, channel: isCI ? undefined : "chrome" },
-      testIgnore: /mobile\.spec\.ts/
+      testIgnore: /(mobile|sanctum)\.spec\.ts/
     },
     {
       name: "mobile",
       use: { ...devices["Pixel 7"], channel: isCI ? undefined : "chrome" },
       testMatch: /mobile\.spec\.ts/
+    },
+    {
+      name: "sanctum",
+      use: { ...devices["Desktop Chrome"], viewport: { width: 1366, height: 900 }, channel: isCI ? undefined : "chrome" },
+      testMatch: /sanctum\.spec\.ts/,
+      dependencies: ["desktop", "mobile"],
+      fullyParallel: false
     }
   ],
   webServer: {

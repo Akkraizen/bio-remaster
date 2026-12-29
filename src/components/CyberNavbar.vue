@@ -9,6 +9,7 @@ import { useI18n } from "@/i18n";
 import CyberBadge from "@components/CyberBadge.vue";
 import { openTerminal, registerExclusiveOverlay, terminalOpen } from "@/hook/useOverlays.ts";
 import { lockScroll } from "@/hook/useScrollLock.ts";
+import { open } from "@/sanctum/shell.ts";
 
 const route = useRoute();
 const { t } = useI18n();
@@ -56,6 +57,15 @@ watch(
         data-cursor-group=".cyber-badge, .router-link-container, .menu-toggle"
       >
         <div class="system-controls">
+          <CyberBadge
+            text="<"
+            :title="t('nav.sanctum')"
+            :aria-label="t('nav.sanctum')"
+            type="info"
+            shape="diagonal-tl-br"
+            interactive
+            @click="open('/')"
+          />
           <CyberSettings />
           <CyberBadge
             text=">_"

@@ -14,6 +14,7 @@ import packageJson from "./package.json";
 import { bootConfig } from "./src/config/boot.ts";
 import {
   absoluteUrl,
+  hallPages,
   indexedPages,
   metaTags,
   ogImagePath,
@@ -247,6 +248,7 @@ function seoPagesPlugin(): Plugin {
           .map(([id]) => data.techName(id));
 
         const pageCards: Array<[PageMeta, OgCard]> = [
+          [hallPages.sanctum, { kicker: "SANCTUM", title: siteName, description: hallPages.sanctum.description }],
           [staticPages["Core.Entrypoint"], { kicker: "CORE.ENTRYPOINT", title: siteName, description: unescapeI18n(data.locale.entrypoint.subtitle) }],
           [staticPages["Core.File"], { kicker: "CORE.FILE", title: siteName, description: staticPages["Core.File"].description, tags: topStack }],
           [staticPages["Core.Projects"], { kicker: "CORE.PROJECTS", title: "Projects", description: `${projects.length} projects. ${staticPages["Core.Projects"].description}` }],
@@ -282,11 +284,6 @@ function seoPagesPlugin(): Plugin {
 
         const template = await readFile(path.join(outDir, "index.html"), "utf8");
         const pages = [...indexedPages, ...projectPages];
-
-        await writeFile(
-          path.join(outDir, "index.html"),
-          renderPage(template, staticPages["Core.Entrypoint"], data)
-        );
 
         for (const page of pages) {
           const target = path.join(outDir, page.path, "index.html");

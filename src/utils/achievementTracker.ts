@@ -4,6 +4,7 @@ import { currentLocale } from "@/i18n";
 import { shiftChameleon, useTheme } from "@/hook/useTheme.ts";
 import { startFinale } from "@/hook/useFinale.ts";
 import { screensaverActive } from "@/hook/useScreensaver.ts";
+import { overlaysReady } from "@/hook/useOverlays.ts";
 import { triggerGlitch } from "@/utils/glitchFx.ts";
 import { playStatic } from "@/utils/synthSounds.ts";
 import { pages } from "@/commands";
@@ -123,7 +124,7 @@ function trackSwipeKonami() {
 
 function runChameleonClock() {
   setInterval(() => {
-    if (document.hidden || screensaverActive.value) return;
+    if (document.hidden || screensaverActive.value || !overlaysReady.value) return;
     if (shiftChameleon()) {
       triggerGlitch("ambient");
       playStatic();

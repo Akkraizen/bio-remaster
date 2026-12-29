@@ -19,6 +19,18 @@ export interface PageMeta {
   largeImage?: boolean;
 }
 
+export const hallPages = {
+  sanctum: withOgImage({
+    path: "/",
+    title: "Sanctum | Akkraizen",
+    description: "Sanctum: the personal halls of Akkraizen. Engineering, gym, artists, chess and music."
+  }),
+  gym: { path: "/squat/5x5", title: "Gym | Sanctum", description: "The gym hall of Akkraizen." },
+  chess: { path: "/e4/e5/Nf3", title: "Chess | Sanctum", description: "The chess hall of Akkraizen." },
+  artists: { path: "/after", title: "Artists | Sanctum", description: "A hall for the artists Akkraizen loves." },
+  music: { path: "/side-a/01", title: "Music | Sanctum", description: "The music hall of Akkraizen." }
+} satisfies Record<string, PageMeta>;
+
 export const staticPages = {
   "Core.Entrypoint": withOgImage({
     path: "/core/entrypoint",
@@ -63,6 +75,7 @@ export const staticPages = {
 } satisfies Record<string, PageMeta>;
 
 export const indexedPages: PageMeta[] = [
+  hallPages.sanctum,
   staticPages["Core.Entrypoint"],
   staticPages["Core.File"],
   staticPages["Core.Projects"],

@@ -491,6 +491,11 @@ export function enableAmbient() {
   syncAmbient();
 }
 
+export function disableAmbient() {
+  ambientAllowed = false;
+  syncAmbient();
+}
+
 let idleTrack: { stop: () => void } | null = null;
 
 const IDLE_SCALE = [220, 261.63, 293.66, 329.63, 392, 440, 523.25];

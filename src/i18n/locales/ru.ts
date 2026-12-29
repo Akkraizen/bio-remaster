@@ -1,5 +1,6 @@
 export default {
   nav: {
+    sanctum: "Вернуться в Sanctum",
     entrypoint: "Core.Entrypoint",
     file: "Core.File",
     projects: "Core.Projects",
