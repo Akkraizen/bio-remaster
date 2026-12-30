@@ -1,7 +1,6 @@
 import { $, calm, host, isDark, labels, root, state, store, temple, veil } from "./dom.js";
 import { HALLS } from "./halls.js";
 import { transitions } from "./transitions.js";
-import { buildStage } from "./stage.js";
 import "./board.js";
 import "./strings.js";
 
@@ -58,6 +57,7 @@ export function createSanctum({ from, open, mountCore, unmountCore }) {
       labels.find((label) => label.dataset.id === previous)?.focus({ preventScroll: true });
       return;
     }
+    stage?.rest();
     if (!state.seen.includes(id)) {
       state.seen = [...state.seen, id];
       store.set("seen", state.seen);
@@ -81,19 +81,24 @@ export function createSanctum({ from, open, mountCore, unmountCore }) {
     }
   }
 
-  try {
-    stage = buildStage(show, (id) => open(labels.find((label) => label.dataset.id === id).getAttribute("href")));
-    temple.classList.add("ready");
-    if (from === "sanctum") {
+  async function raise() {
+    try {
+      const { buildStage } = await import("./scene/stage.js");
+      const built = await buildStage(show, (id) => open(labels.find((label) => label.dataset.id === id).getAttribute("href")));
+      if (veil.classList.contains("busy")) await new Promise((resolve) => new MutationObserver((_, watcher) => { if (!veil.classList.contains("busy")) { watcher.disconnect(); resolve() } }).observe(veil, { attributes: true }));
+      stage = built;
+      temple.classList.add("ready");
+      if (state.current !== "sanctum") return;
       stage.wake();
       if (!store.get("intro", false)) stage.intro();
       store.set("intro", true);
+    } catch (error) {
+      console.error(error);
+      $("state").textContent = "3D не запустилось в этом браузере. Залы открываются по ссылкам.";
+      $("again").hidden = true;
     }
-  } catch (error) {
-    console.error(error);
-    $("state").textContent = "3D не запустилось в этом браузере. Залы открываются по ссылкам.";
-    $("again").hidden = true;
   }
+  void raise();
 
   for (const hall of HALLS) if ($(hall.id)) $(hall.id).hidden = hall.id !== from;
 

@@ -1,5 +1,5 @@
 :host{all:initial;position:fixed;inset:0;z-index:200000;display:block;pointer-events:none;color-scheme:light;--ink:#0b0b0d;--soft:#2b2a2c;--paper:#c4c0bb}
-:host([data-theme=dark]){color-scheme:dark;--ink:#efedea;--soft:#c9c6c2;--paper:#131316}
+:host([data-theme=dark]){color-scheme:dark;--ink:#efedea;--soft:#c9c6c2;--paper:#050607}
 *{box-sizing:border-box;min-width:0}
 .sanctum{color:var(--ink);font:500 16px/1.4 Onest,system-ui,sans-serif;cursor:default}
 .temple,.room{pointer-events:auto}
@@ -8,8 +8,6 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-he
 :focus-visible{outline:2px solid currentColor;outline-offset:2px}
 [hidden]{display:none!important}
 .temple{position:fixed;inset:0;overflow:hidden;background:var(--paper);color:var(--ink);transition:color .5s}
-.temple.overlay{z-index:5;background:none;pointer-events:none}
-.overlay>:not(#view){display:none!important}
 #view{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;opacity:0;transition:opacity .6s}
 .ready #view{opacity:1}
 .over #view{cursor:pointer}
@@ -30,13 +28,14 @@ footer{position:absolute;inset:auto calc(3.5vw - 12px) 10px;display:flex;gap:0 1
 footer a{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;text-underline-offset:4px}
 footer button:hover{text-decoration:underline;text-underline-offset:4px}
 footer #again{margin-left:auto}
-.turn{color:#fff;mix-blend-mode:difference;position:absolute;top:44%;width:52px;height:64px;padding:0;display:none}
+.turn{position:absolute;top:56%;width:52px;height:64px;padding:0;display:none}
 .turn svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.5}
 .walk .turn{display:grid;place-items:center}
 .turn:disabled{opacity:.25;cursor:default}
 #theme{position:absolute;left:calc(3.5vw + 84px);top:16px;font-size:15px;color:var(--ink);transition:color .5s}
+.temple:not(.ready) :is(#theme,#again){display:none}
 #theme:hover{text-decoration:underline;text-underline-offset:4px}
-#phrase{position:absolute;left:0;right:0;bottom:78px;height:1.2em;margin:0;font-size:clamp(28px,3.1vw,48px);line-height:1.2;font-weight:600;letter-spacing:-.025em;text-align:center;pointer-events:none}
+#phrase{position:absolute;left:0;right:0;bottom:78px;height:1.2em;margin:0;font-size:clamp(28px,3.1vw,48px);line-height:1.2;font-weight:600;letter-spacing:-.025em;text-align:center;text-shadow:0 0 18px var(--paper),0 0 40px var(--paper);pointer-events:none}
 #phrase>span{position:absolute;inset:auto 4vw 0;text-wrap:balance}
 #phrase span span{display:inline-block}
 .walk #phrase{font-size:clamp(19px,5.6vw,30px);bottom:68px}
@@ -44,7 +43,10 @@ footer #again{margin-left:auto}
 #hint.done{visibility:hidden;clip-path:inset(0 0 100% 0);translate:-50% -10px}
 .walk #hint,.temple:not(.ready) #hint{display:none}
 #prev{left:2px}#next{right:2px}
-@media(max-width:1200px){.ready:not(.walk) .hall small{display:none}}
+@media(max-width:1200px){.ready:not(.walk) .hall small{display:none}.ready:not(.walk) .hall b{font-size:15px}}
+.temple>:not(#view){transition:opacity .3s}
+.ready :is(h1,footer,#theme,#hint){text-shadow:0 0 5px var(--paper),0 0 5px var(--paper),0 0 14px var(--paper),0 0 14px var(--paper)}
+.flying>:not(#view),.dawning>:not(#view,#halls){opacity:0;pointer-events:none}
 @media(max-width:600px){footer{gap:0;font-size:14px}footer :is(a,button){padding:0 8px}}
 .veil{position:fixed;inset:0;z-index:9;pointer-events:none;overflow:hidden}
 .veil.busy{pointer-events:auto}
